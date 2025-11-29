@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stranger Math - El Juego de las Tablas</title>
+    <!-- Carga de Tailwind CSS para estilos rápidos y responsivos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente para un look retro/tecnológico -->
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /* Configuración de la fuente VT323 para el estilo retro/arcade */
+        body {
+            font-family: 'VT323', monospace;
+            background-color: #000000;
+        }
+
+        /* Estilo para el efecto de resplandor rojo de Stranger Things */
+        .stranger-glow {
+            color: #FF0000; /* Rojo principal */
+            text-shadow:
+                0 0 5px #FF0000,
+                0 0 10px #FF0000,
+                0 0 20px #FF0000,
+                0 0 40px rgba(255, 0, 0, 0.7);
+        }
+
+        /* Efecto de parpadeo/flicker para la grieta */
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+            52% { opacity: 1; }
+            54% { opacity: 0.8; }
+        }
+        .flicker {
+            animation: flicker 0.1s infinite alternate;
+        }
+
+        /* Estilo para la barra de progreso de la grieta */
+        #grieta-bar {
+            transition: width 0.3s ease-in-out, background-color 0.3s ease-in-out;
+            border: 2px solid #FF0000;
+        }
+
+        /* Estilo para los mensajes de acierto/error */
+        .flash-acierto {
+            animation: flashGreen 0.2s;
+        }
+        .flash-error {
+            animation: flashRed 0.2s;
+        }
+
+        @keyframes flashGreen {
+            0% { background-color: transparent; }
+            50% { background-color: #22c55e; } /* green-500 */
+            100% { background-color: transparent; }
+        }
+        @keyframes flashRed {
+            0% { background-color: transparent; }
+            50% { background-color: #ef4444; } /* red-500 */
+            100% { background-color: transparent; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-900 text-white">
+
+    <!-- Contenedor Principal del Juego -->
+    <div id="game-container" class="w-full max-w-lg p-8 space-y-8 rounded-lg shadow-2xl bg-gray-800 border-4 border-red-700">
+
+        <!-- Título y Estado -->
+        <header class="text-center">
+            <h1 class="text-5xl stranger-glow mb-4 tracking-widest">STRANGER MATH</h1>
+            <p id="message-display" class="text-xl text-yellow-300 h-6">¡Resuelve la grieta!</p>
+        </header>
+
+        <!-- Marcadores -->
+        <div class="flex justify-between text-2xl">
+            <p>Puntuación: <span id="score-display" class="text-green-400">0</span></p>
+            <p>Rondas: <span id="round-display" class="text-blue-400">0</span></p>
+        </div>
+
+        <!-- Indicador de la Grieta (Barra de Progreso) -->
+        <div class="space-y-2">
+            <label class="block text-lg stranger-glow">Nivel de Grieta</label>
+            <div id="grieta-bg" class="w-full h-8 bg-black rounded-lg overflow-hidden">
+                <!-- La barra roja que crece con los errores -->
+                <div id="grieta-bar" class="h-full bg-red-600" style="width: 0%;"></div>
+            </div>
+            <p class="text-sm text-right text-gray-400">Máx. 5 Errores</p>
+        </div>
+
+        <!-- Problema y Entrada -->
+        <div id="game-area" class="text-center space-y-6">
+            <div id="problem-container">
+                <p class="text-3xl text-gray-400">Problema:</p>
+                <p id="problem-display" class="text-7xl font-bold stranger-glow">¿? x ¿?</p>
+            </div>
+
+            <input
+                type="number"
+                id="answer-input"
+                class="w-full p-4 text-center text-4xl text-yellow-300 bg-gray-900 border-2 border-red-500 rounded-lg focus:outline-none focus:border-red-300 stranger-glow"
+                placeholder="Escribe tu respuesta y presiona Enter..."
+                autocomplete="off"
+                disabled
+            >
+            <button
+                id="start-button"
+                class="w-full p-3 text-2xl bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition duration-150 ease-in-out shadow-lg shadow-red-500/50"
+                onclick="startGame()"
+            >
+                INICIAR JUEGO
+            </button>
+        </div>
+
+        <!-- Mensaje de Fin de Juego (Oculto inicialmente) -->
+        <div id="game-over-message" class="hidden text-center p-6 bg-red-900/50 rounded-lg border-2 border-red-500 space-y-4">
+            <p id="game-over-text" class="text-4xl stranger-glow">¡El Mundo del Revés Ganó!</p>
+            <p class="text-xl">Puntuación Final: <span id="final-score" class="text-yellow-300">0</span></p>
+            <button
+                class="p-3 text-xl bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition duration-150 ease-in-out shadow-lg shadow-green-500/50"
+                onclick="startGame()"
+            >
+                JUGAR DE NUEVO
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Configuración del juego
+        const MULTIPLIERS = [2, 3, 4, 5, 6, 7, 8, 9];
+        const MAX_FAILURES = 5;
+
+        // Variables de estado del juego
+        let currentProblem = {};
+        let score = 0;
+        let failures = 0;
+        let rounds = 0;
+        let gameActive = false;
+
+        // Referencias a elementos del DOM
+        const problemDisplay = document.getElementById('problem-display');
+        const answerInput = document.getElementById('answer-input');
+        const scoreDisplay = document.getElementById('score-display');
+        const roundDisplay = document.getElementById('round-display');
+        const grietaBar = document.getElementById('grieta-bar');
+        const messageDisplay = document.getElementById('message-display');
+        const gameOverMessage = document.getElementById('game-over-message');
+        const startButton = document.getElementById('start-button');
+        const gameContainer = document.getElementById('game-container');
+
+
+        // --- LÓGICA DEL JUEGO ---
+
+        /**
+         * Genera un nuevo problema de multiplicación.
+         */
+        function generateProblem() {
+            const factor1 = MULTIPLIERS[Math.floor(Math.random() * MULTIPLIERS.length)];
+            const factor2 = MULTIPLIERS[Math.floor(Math.random() * MULTIPLIERS.length)];
+            const answer = factor1 * factor2;
+
+            currentProblem = { factor1, factor2, answer };
+            problemDisplay.textContent = `${factor1} x ${factor2} = ?`;
+            answerInput.value = '';
+            answerInput.focus();
+            rounds++;
+            updateUI();
+        }
+
+        /**
+         * Verifica la respuesta del usuario.
+         */
+        function checkAnswer(event) {
+            // Solo procesar si el juego está activo y se presionó 'Enter'
+            if (!gameActive || event.key !== 'Enter') {
+                return;
+            }
+
+            const userAnswer = parseInt(answerInput.value.trim(), 10);
+            
+            // Si la respuesta no es un número válido, ignorar.
+            if (isNaN(userAnswer)) {
+                return;
+            }
+
+            // Desactivar temporalmente la entrada para evitar spam
+            answerInput.disabled = true;
+
+            if (userAnswer === currentProblem.answer) {
+                // Respuesta Correcta: ¡Cerrando la Grieta!
+                score++;
+                messageDisplay.textContent = '¡Correcto! El portal se debilita.';
+                gameContainer.classList.add('flash-acierto');
+                setTimeout(() => {
+                    gameContainer.classList.remove('flash-acierto');
+                    answerInput.disabled = false;
+                    generateProblem();
+                }, 200);
+
+            } else {
+                // Respuesta Incorrecta: ¡La Grieta se abre!
+                failures++;
+                messageDisplay.textContent = `¡Error! (${currentProblem.factor1}x${currentProblem.factor2}=${currentProblem.answer}). La Grieta crece.`;
+                gameContainer.classList.add('flash-error');
+
+                setTimeout(() => {
+                    gameContainer.classList.remove('flash-error');
+                    answerInput.disabled = false;
+                    
+                    if (failures >= MAX_FAILURES) {
+                        endGame(false); // Fin del juego por errores
+                    } else {
+                        generateProblem();
+                    }
+                }, 500);
+            }
+        }
+
+        /**
+         * Actualiza los marcadores y la barra de progreso de la Grieta.
+         */
+        function updateUI() {
+            scoreDisplay.textContent = score;
+            roundDisplay.textContent = rounds;
+            
+            // Actualizar barra de progreso de la Grieta
+            const grietaPercentage = (failures / MAX_FAILURES) * 100;
+            grietaBar.style.width = `${grietaPercentage}%`;
+            
+            // Añadir efecto visual de parpadeo si la grieta está cerca de abrirse
+            if (failures >= MAX_FAILURES - 1) {
+                grietaBar.classList.add('flicker');
+                messageDisplay.classList.add('flicker');
+            } else {
+                grietaBar.classList.remove('flicker');
+                messageDisplay.classList.remove('flicker');
+            }
+        }
+
+        /**
+         * Inicia o reinicia el juego.
+         */
+        function startGame() {
+            // Inicializar estado
+            score = 0;
+            failures = 0;
+            rounds = 0;
+            gameActive = true;
+
+            // Ocultar/Mostrar elementos
+            startButton.classList.add('hidden');
+            gameOverMessage.classList.add('hidden');
+            answerInput.disabled = false;
+            
+            // Limpiar visuales
+            messageDisplay.textContent = '¡Resuelve la grieta!';
+            grietaBar.classList.remove('flicker');
+            
+            // Iniciar la primera ronda
+            updateUI();
+            generateProblem();
+        }
+
+        /**
+         * Finaliza el juego.
+         * @param {boolean} won - Indica si el juego terminó por ganar (no implementado en este modo, siempre es por errores).
+         */
+        function endGame(won) {
+            gameActive = false;
+            answerInput.disabled = true;
+            startButton.classList.remove('hidden');
+            gameOverMessage.classList.remove('hidden');
+            
+            document.getElementById('final-score').textContent = score;
+
+            if (won) {
+                 // Este camino podría usarse si se implementa un modo de "ganar" por alcanzar cierta puntuación
+                document.getElementById('game-over-text').textContent = '¡ÉXITO! La Grieta está sellada.';
+                gameOverMessage.classList.remove('bg-red-900/50', 'border-red-500');
+                gameOverMessage.classList.add('bg-green-900/50', 'border-green-500');
+            } else {
+                document.getElementById('game-over-text').textContent = '¡El Mundo del Revés Ganó!';
+                gameOverMessage.classList.remove('bg-green-900/50', 'border-green-500');
+                gameOverMessage.classList.add('bg-red-900/50', 'border-red-500');
+            }
+        }
+
+        // --- MANEJADORES DE EVENTOS ---
+        
+        // Listener para la entrada de respuesta (presionar Enter)
+        answerInput.addEventListener('keydown', checkAnswer);
+
+        // Iniciar el juego automáticamente al cargar la página (opcional, pero ayuda a la experiencia inicial)
+        window.onload = () => {
+             // El juego espera a que el usuario presione el botón "INICIAR JUEGO"
+             console.log("Juego cargado. Presiona INICIAR JUEGO.");
+        };
+
+    </script>
+</body>
+</html>
