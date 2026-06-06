@@ -3,301 +3,410 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stranger Math - El Juego de las Tablas</title>
-    <!-- Carga de Tailwind CSS para estilos rápidos y responsivos -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuente para un look retro/tecnológico -->
-    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <title>MASTER CLASS CHAMPION - Arcade Pedagógico</title>
     <style>
-        /* Configuración de la fuente VT323 para el estilo retro/arcade */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        :root {
+            --bg-color: #0d0116;
+            --arcade-frame: #3a0066;
+            --neon-pink: #ff007f;
+            --neon-cyan: #00f3ff;
+            --neon-yellow: #fffb00;
+            --text-color: #ffffff;
+        }
+
         body {
-            font-family: 'VT323', monospace;
-            background-color: #000000;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-x: hidden;
         }
 
-        /* Estilo para el efecto de resplandor rojo de Stranger Things */
-        .stranger-glow {
-            color: #FF0000; /* Rojo principal */
-            text-shadow:
-                0 0 5px #FF0000,
-                0 0 10px #FF0000,
-                0 0 20px #FF0000,
-                0 0 40px rgba(255, 0, 0, 0.7);
+        /* Contenedor de la Máquina Arcade */
+        .arcade-cabinet {
+            background: linear-gradient(135deg, #1a0033 0%, #3a0066 100%);
+            border: 10px solid #5500aa;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 0 30px var(--neon-pink), inset 0 0 15px rgba(0,0,0,0.8);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            position: relative;
         }
 
-        /* Efecto de parpadeo/flicker para la grieta */
-        @keyframes flicker {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.8; }
-            52% { opacity: 1; }
-            54% { opacity: 0.8; }
-        }
-        .flicker {
-            animation: flicker 0.1s infinite alternate;
-        }
-
-        /* Estilo para la barra de progreso de la grieta */
-        #grieta-bar {
-            transition: width 0.3s ease-in-out, background-color 0.3s ease-in-out;
-            border: 2px solid #FF0000;
+        .marquee {
+            background-color: #000;
+            border: 4px solid var(--neon-cyan);
+            padding: 15px;
+            margin-bottom: 20px;
+            color: var(--neon-yellow);
+            text-shadow: 3px 3px 0px var(--neon-pink);
+            font-size: 1.2rem;
+            animation: blink 1.5s infinite alternate;
         }
 
-        /* Estilo para los mensajes de acierto/error */
-        .flash-acierto {
-            animation: flashGreen 0.2s;
-        }
-        .flash-error {
-            animation: flashRed 0.2s;
+        /* Pantalla CRT del Juego */
+        .screen {
+            background-color: #050515;
+            border: 6px solid #222;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            box-shadow: inset 0 0 40px rgba(0, 243, 255, 0.2);
         }
 
-        @keyframes flashGreen {
-            0% { background-color: transparent; }
-            50% { background-color: #22c55e; } /* green-500 */
-            100% { background-color: transparent; }
+        /* Efecto de líneas de escaneo CRT */
+        .screen::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
         }
-        @keyframes flashRed {
-            0% { background-color: transparent; }
-            50% { background-color: #ef4444; } /* red-500 */
-            100% { background-color: transparent; }
+
+        /* HUD: Marcadores de Vida y Puntos */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--neon-cyan);
+            border-bottom: 2px dashed #333;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
         }
+
+        .score-val { color: var(--neon-yellow); }
+        .hp-bar { color: var(--neon-pink); }
+
+        /* Contenido Dinámico */
+        .game-text {
+            font-size: 0.8rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: left;
+            min-height: 100px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 5;
+        }
+
+        /* Botones estilo Arcade */
+        .btn-arcade {
+            background-color: #222;
+            border: 3px solid var(--text-color);
+            color: var(--text-color);
+            font-family: 'Press Start 2P', monospace;
+            padding: 12px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            position: relative;
+            box-shadow: 3px 3px 0px var(--text-color);
+        }
+
+        .btn-arcade:hover {
+            background-color: var(--neon-pink);
+            border-color: var(--neon-yellow);
+            color: #000;
+            box-shadow: 3px 3px 0px var(--neon-cyan);
+            transform: translate(-2px, -2px);
+        }
+
+        .btn-arcade:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px var(--neon-cyan);
+        }
+
+        /* Panel de Controles Inferior (Decorativo Retro) */
+        .controls-panel {
+            margin-top: 25px;
+            border-top: 6px double var(--neon-cyan);
+            padding-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .joystick {
+            width: 40px;
+            height: 40px;
+            background-color: #111;
+            border-radius: 50%;
+            position: relative;
+        }
+        .joystick::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background-color: var(--neon-pink);
+            border-radius: 50%;
+            position: absolute;
+            top: -10px; left: 10px;
+            box-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .arcade-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .arc-btn {
+            width: 25px; height: 25px;
+            border-radius: 50%;
+            background-color: var(--neon-cyan);
+            box-shadow: 0 4px 0 #008b99;
+        }
+        .arc-btn.red { background-color: var(--neon-pink); box-shadow: 0 4px 0 #99004c; }
+        .arc-btn.yellow { background-color: var(--neon-yellow); box-shadow: 0 4px 0 #999600; }
+
+        @keyframes blink {
+            from { opacity: 1; text-shadow: 3px 3px 0px var(--neon-pink); }
+            to { opacity: 0.8; text-shadow: 3px 3px 10px var(--neon-cyan); }
+        }
+
+        .success-text { color: #00ff66; }
+        .danger-text { color: var(--neon-pink); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-900 text-white">
+<body>
 
-    <!-- Contenedor Principal del Juego -->
-    <div id="game-container" class="w-full max-w-lg p-8 space-y-8 rounded-lg shadow-2xl bg-gray-800 border-4 border-red-700">
-
-        <!-- Título y Estado -->
-        <header class="text-center">
-            <h1 class="text-5xl stranger-glow mb-4 tracking-widest">STRANGER MATH</h1>
-            <p id="message-display" class="text-xl text-yellow-300 h-6">¡Resuelve la grieta!</p>
-        </header>
-
-        <!-- Marcadores -->
-        <div class="flex justify-between text-2xl">
-            <p>Puntuación: <span id="score-display" class="text-green-400">0</span></p>
-            <p>Rondas: <span id="round-display" class="text-blue-400">0</span></p>
-        </div>
-
-        <!-- Indicador de la Grieta (Barra de Progreso) -->
-        <div class="space-y-2">
-            <label class="block text-lg stranger-glow">Nivel de Grieta</label>
-            <div id="grieta-bg" class="w-full h-8 bg-black rounded-lg overflow-hidden">
-                <!-- La barra roja que crece con los errores -->
-                <div id="grieta-bar" class="h-full bg-red-600" style="width: 0%;"></div>
-            </div>
-            <p class="text-sm text-right text-gray-400">Máx. 5 Errores</p>
-        </div>
-
-        <!-- Problema y Entrada -->
-        <div id="game-area" class="text-center space-y-6">
-            <div id="problem-container">
-                <p class="text-3xl text-gray-400">Problema:</p>
-                <p id="problem-display" class="text-7xl font-bold stranger-glow">¿? x ¿?</p>
+    <div class="arcade-cabinet">
+        <div class="marquee">INSERT COIN: PEDAGOGÍA APPS</div>
+        
+        <div class="screen" id="screen">
             </div>
 
-            <input
-                type="number"
-                id="answer-input"
-                class="w-full p-4 text-center text-4xl text-yellow-300 bg-gray-900 border-2 border-red-500 rounded-lg focus:outline-none focus:border-red-300 stranger-glow"
-                placeholder="Escribe tu respuesta y presiona Enter..."
-                autocomplete="off"
-                disabled
-            >
-            <button
-                id="start-button"
-                class="w-full p-3 text-2xl bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition duration-150 ease-in-out shadow-lg shadow-red-500/50"
-                onclick="startGame()"
-            >
-                INICIAR JUEGO
-            </button>
+        <div class="controls-panel">
+            <div class="joystick"></div>
+            <div class="arcade-buttons">
+                <div class="arc-btn red"></div>
+                <div class="arc-btn yellow"></div>
+                <div class="arc-btn"></div>
+            </div>
         </div>
-
-        <!-- Mensaje de Fin de Juego (Oculto inicialmente) -->
-        <div id="game-over-message" class="hidden text-center p-6 bg-red-900/50 rounded-lg border-2 border-red-500 space-y-4">
-            <p id="game-over-text" class="text-4xl stranger-glow">¡El Mundo del Revés Ganó!</p>
-            <p class="text-xl">Puntuación Final: <span id="final-score" class="text-yellow-300">0</span></p>
-            <button
-                class="p-3 text-xl bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition duration-150 ease-in-out shadow-lg shadow-green-500/50"
-                onclick="startGame()"
-            >
-                JUGAR DE NUEVO
-            </button>
-        </div>
-
     </div>
 
     <script>
-        // Configuración del juego
-        const MULTIPLIERS = [2, 3, 4, 5, 6, 7, 8, 9];
-        const MAX_FAILURES = 5;
-
-        // Variables de estado del juego
-        let currentProblem = {};
-        let score = 0;
-        let failures = 0;
-        let rounds = 0;
-        let gameActive = false;
-
-        // Referencias a elementos del DOM
-        const problemDisplay = document.getElementById('problem-display');
-        const answerInput = document.getElementById('answer-input');
-        const scoreDisplay = document.getElementById('score-display');
-        const roundDisplay = document.getElementById('round-display');
-        const grietaBar = document.getElementById('grieta-bar');
-        const messageDisplay = document.getElementById('message-display');
-        const gameOverMessage = document.getElementById('game-over-message');
-        const startButton = document.getElementById('start-button');
-        const gameContainer = document.getElementById('game-container');
-
-
-        // --- LÓGICA DEL JUEGO ---
-
-        /**
-         * Genera un nuevo problema de multiplicación.
-         */
-        function generateProblem() {
-            const factor1 = MULTIPLIERS[Math.floor(Math.random() * MULTIPLIERS.length)];
-            const factor2 = MULTIPLIERS[Math.floor(Math.random() * MULTIPLIERS.length)];
-            const answer = factor1 * factor2;
-
-            currentProblem = { factor1, factor2, answer };
-            problemDisplay.textContent = `${factor1} x ${factor2} = ?`;
-            answerInput.value = '';
-            answerInput.focus();
-            rounds++;
-            updateUI();
-        }
-
-        /**
-         * Verifica la respuesta del usuario.
-         */
-        function checkAnswer(event) {
-            // Solo procesar si el juego está activo y se presionó 'Enter'
-            if (!gameActive || event.key !== 'Enter') {
-                return;
-            }
-
-            const userAnswer = parseInt(answerInput.value.trim(), 10);
-            
-            // Si la respuesta no es un número válido, ignorar.
-            if (isNaN(userAnswer)) {
-                return;
-            }
-
-            // Desactivar temporalmente la entrada para evitar spam
-            answerInput.disabled = true;
-
-            if (userAnswer === currentProblem.answer) {
-                // Respuesta Correcta: ¡Cerrando la Grieta!
-                score++;
-                messageDisplay.textContent = '¡Correcto! El portal se debilita.';
-                gameContainer.classList.add('flash-acierto');
-                setTimeout(() => {
-                    gameContainer.classList.remove('flash-acierto');
-                    answerInput.disabled = false;
-                    generateProblem();
-                }, 200);
-
-            } else {
-                // Respuesta Incorrecta: ¡La Grieta se abre!
-                failures++;
-                messageDisplay.textContent = `¡Error! (${currentProblem.factor1}x${currentProblem.factor2}=${currentProblem.answer}). La Grieta crece.`;
-                gameContainer.classList.add('flash-error');
-
-                setTimeout(() => {
-                    gameContainer.classList.remove('flash-error');
-                    answerInput.disabled = false;
-                    
-                    if (failures >= MAX_FAILURES) {
-                        endGame(false); // Fin del juego por errores
-                    } else {
-                        generateProblem();
+        // Datos de las etapas de la Lección Magistral Participativa (Enfoque Andragógico)
+        const gameStages = [
+            {
+                id: "intro",
+                title: "NIVEL 1: EL GANCHO (INTRODUCCIÓN)",
+                text: "Entras al aula de Maestría. Los estudiantes (adultos con experiencia laboral) están cansados tras un largo día de trabajo. ¿Cómo inicias tu Lección Magistral Participativa?",
+                options: [
+                    {
+                        text: "A) Pasas lista y empiezas a leer diapositivas cargadas de texto sobre la teoría.",
+                        score: 0, hp: -20,
+                        feedback: "¡INCORRECTO! El andragogo sabe que el adulto se desconecta si no ve utilidad inmediata. Pierdes energía."
+                    },
+                    {
+                        text: "B) Planteas un dilema o caso real disruptivo de gestión educativa y abres el debate por 5 minutos.",
+                        score: 100, hp: 0,
+                        feedback: "¡EXCELENTE! Activaste sus conocimientos previos y conectaste con su experiencia real. +100 PTS."
+                    },
+                    {
+                        text: "C) Les dices que guarden silencio porque el examen final vendrá difícil.",
+                        score: 0, hp: -40,
+                        feedback: "¡FATAL! El miedo no genera aprendizaje significativo en adultos. Daño crítico."
                     }
-                }, 500);
+                ]
+            },
+            {
+                id: "desarrollo",
+                title: "NIVEL 2: EL NÚCLEO (DESARROLLO)",
+                text: "Llevas 15 minutos explicando un concepto complejo de Gestión Curricular. Notas que el ritmo de atención empieza a decaer (curva de atención del adulto). ¿Qué estrategia aplicas?",
+                options: [
+                    {
+                        text: "A) Sigues hablando más rápido y más fuerte para forzarlos a escuchar.",
+                        score: 0, hp: -30,
+                        feedback: "¡COMBO FALLIDO! La mente humana satura a los 15-20 minutos. Perdiste al grupo."
+                    },
+                    {
+                        text: "B) Lanzas una 'Pregunta Rompecabezas' para que la discutan en parejas durante 3 minutos antes de seguir.",
+                        score: 150, hp: 0,
+                        feedback: "¡UPPERCUT PEDAGÓGICO! Técnica participativa por excelencia. Rompes la pasividad. +150 PTS."
+                    }
+                ]
+            },
+            {
+                id: "interaccion",
+                title: "NIVEL 3: CO-CREACIÓN (INTERACCIÓN)",
+                text: "Un maestrante interrumpe y aporta una experiencia de su propio colegio que contradice levemente la teoría que estás explicando. ¿Cómo reaccionas?",
+                options: [
+                    {
+                        text: "A) Lo callas argumentando que tú eres el docente con el doctorado.",
+                        score: -50, hp: -50,
+                        feedback: "¡GAME OVER DIDÁCTICO! El adulto busca una relación horizontal. Destruiste la confianza."
+                    },
+                    {
+                        text: "B) Valoras su experiencia, la usas como contraejemplo y pides al grupo que analicen juntos el caso bajo la teoría.",
+                        score: 200, hp: 0,
+                        feedback: "¡CRITICAL HIT! Convertiste la lección en un espacio andragógico horizontal y vivo. +200 PTS."
+                    }
+                ]
+            },
+            {
+                id: "cierre",
+                title: "NIVEL 4: EL FORMATO (SÍNTESIS)",
+                text: "Llegamos al final de la sesión de 90 minutos. ¿Cómo ejecutas la fase de consolidación de una lección magistral participativa?",
+                options: [
+                    {
+                        text: "A) Dices: 'Bueno, se acabó el tiempo, lean el libro' y sales corriendo del aula.",
+                        score: 0, hp: -20,
+                        feedback: "¡SÍNTESIS FALLIDA! Sin cierre cognitivo, gran parte de la información se evapora."
+                    },
+                    {
+                        text: "B) Abres un espacio para que ellos construyan un mapa mental relámpago o un 'One-Minute Paper' sobre lo aprendido.",
+                        score: 250, hp: 0,
+                        feedback: "¡PERFECT SCORE! Transferencia y metacognición activadas. ¡Maestría completada!"
+                    }
+                ]
             }
-        }
+        ];
 
-        /**
-         * Actualiza los marcadores y la barra de progreso de la Grieta.
-         */
-        function updateUI() {
-            scoreDisplay.textContent = score;
-            roundDisplay.textContent = rounds;
-            
-            // Actualizar barra de progreso de la Grieta
-            const grietaPercentage = (failures / MAX_FAILURES) * 100;
-            grietaBar.style.width = `${grietaPercentage}%`;
-            
-            // Añadir efecto visual de parpadeo si la grieta está cerca de abrirse
-            if (failures >= MAX_FAILURES - 1) {
-                grietaBar.classList.add('flicker');
-                messageDisplay.classList.add('flicker');
-            } else {
-                grietaBar.classList.remove('flicker');
-                messageDisplay.classList.remove('flicker');
-            }
-        }
+        let currentStage = 0;
+        let score = 0;
+        let hp = 100;
 
-        /**
-         * Inicia o reinicia el juego.
-         */
-        function startGame() {
-            // Inicializar estado
+        const screenEl = document.getElementById("screen");
+
+        function initGame() {
+            currentStage = 0;
             score = 0;
-            failures = 0;
-            rounds = 0;
-            gameActive = true;
-
-            // Ocultar/Mostrar elementos
-            startButton.classList.add('hidden');
-            gameOverMessage.classList.add('hidden');
-            answerInput.disabled = false;
-            
-            // Limpiar visuales
-            messageDisplay.textContent = '¡Resuelve la grieta!';
-            grietaBar.classList.remove('flicker');
-            
-            // Iniciar la primera ronda
-            updateUI();
-            generateProblem();
+            hp = 100;
+            showWelcome();
         }
 
-        /**
-         * Finaliza el juego.
-         * @param {boolean} won - Indica si el juego terminó por ganar (no implementado en este modo, siempre es por errores).
-         */
-        function endGame(won) {
-            gameActive = false;
-            answerInput.disabled = true;
-            startButton.classList.remove('hidden');
-            gameOverMessage.classList.remove('hidden');
-            
-            document.getElementById('final-score').textContent = score;
+        function showWelcome() {
+            screenEl.innerHTML = `
+                <div style="margin: auto 0;">
+                    <h2 style="color: var(--neon-cyan); font-size: 1rem; margin-bottom: 20px;">MASTER CLASS CHAMPION</h2>
+                    <p style="font-size: 0.7rem; line-height: 1.8; color: #bbb;">
+                        RETRO-SIMULADOR DE ANDRAGOGÍA<br><br>
+                        Demuestra que puedes dictar una Lección Magistral Participativa sin aburrir a tus adultos en el intento.
+                    </p>
+                    <button class="btn-arcade" style="margin-top: 30px; text-align: center; width: 100%;" onclick="startStage()">START GAME</button>
+                </div>
+            `;
+        }
 
-            if (won) {
-                 // Este camino podría usarse si se implementa un modo de "ganar" por alcanzar cierta puntuación
-                document.getElementById('game-over-text').textContent = '¡ÉXITO! La Grieta está sellada.';
-                gameOverMessage.classList.remove('bg-red-900/50', 'border-red-500');
-                gameOverMessage.classList.add('bg-green-900/50', 'border-green-500');
+        function updateHUD() {
+            return `
+                <div class="hud">
+                    <div>SCORE: <span class="score-val">${score}</span></div>
+                    <div>HP: <span class="hp-bar">${hp}%</span></div>
+                </div>
+            `;
+        }
+
+        function startStage() {
+            if (hp <= 0) {
+                gameOver(false);
+                return;
+            }
+            if (currentStage >= gameStages.length) {
+                gameOver(true);
+                return;
+            }
+
+            const stage = gameStages[currentStage];
+            let optionsHTML = "";
+            
+            stage.options.forEach((opt, index) => {
+                optionsHTML += `
+                    <button class="btn-arcade" onclick="selectOption(${index})">
+                        ${opt.text}
+                    </button>
+                `;
+            });
+
+            screenEl.innerHTML = `
+                ${updateHUD()}
+                <div style="font-size:0.6rem; color: var(--neon-yellow); text-align:left; margin-bottom:5px;">${stage.title}</div>
+                <div class="game-text">${stage.text}</div>
+                <div class="options-container">
+                    ${optionsHTML}
+                </div>
+            `;
+        }
+
+        function selectOption(optIndex) {
+            const stage = gameStages[currentStage];
+            const option = stage.options[optIndex];
+
+            score += option.score;
+            hp += option.hp;
+            if (hp < 0) hp = 0;
+
+            let isSuccess = option.hp === 0;
+            let resultClass = isSuccess ? "success-text" : "danger-text";
+            let titleFeedback = isSuccess ? "🔥 HIT! 🔥" : "💥 DAMAGE! 💥";
+
+            screenEl.innerHTML = `
+                ${updateHUD()}
+                <div style="margin: auto 0;">
+                    <h3 class="${resultClass}" style="font-size:0.9rem; margin-bottom:15px;">${titleFeedback}</h3>
+                    <p class="game-text" style="font-size:0.7rem; text-align:center;">${option.feedback}</p>
+                    <button class="btn-arcade" style="width:100%; text-align:center;" onclick="nextStage()">CONTINUAR (A PRIMER BOTÓN)</button>
+                </div>
+            `;
+        }
+
+        function nextStage() {
+            currentStage++;
+            startStage();
+        }
+
+        function gameOver(isWin) {
+            if (isWin) {
+                screenEl.innerHTML = `
+                    <div style="margin: auto 0;">
+                        <h2 class="success-text" style="font-size: 1.2rem; margin-bottom:20px;">¡VICTORIA TRIUNFAL!</h2>
+                        <p style="font-size:0.7rem; line-height:1.6;">
+                            ¡Has dominado la Lección Magistral Participativa!<br>
+                            Tus estudiantes adultos están motivados, co-crearon conocimiento y no se durmieron.
+                        </p>
+                        <h3 style="color: var(--neon-yellow); margin-to: 15px;">SCORE: ${score}</h3>
+                        <button class="btn-arcade" style="width:100%; text-align:center; margin-top:20px;" onclick="initGame()">INSERT COIN (REJUGAR)</button>
+                    </div>
+                `;
             } else {
-                document.getElementById('game-over-text').textContent = '¡El Mundo del Revés Ganó!';
-                gameOverMessage.classList.remove('bg-green-900/50', 'border-green-500');
-                gameOverMessage.classList.add('bg-red-900/50', 'border-red-500');
+                screenEl.innerHTML = `
+                    <div style="margin: auto 0;">
+                        <h2 class="danger-text" style="font-size: 1.3rem; margin-bottom:20px;">GAME OVER</h2>
+                        <p style="font-size:0.7rem; line-height:1.6;">
+                            Tus maestrantes cayeron en un coma inducido por PowerPoints aburridos y actitud conductista.
+                        </p>
+                        <button class="btn-arcade" style="width:100%; text-align:center; margin-top:20px;" onclick="initGame()">INSERT COIN (REINTENTAR)</button>
+                    </div>
+                `;
             }
         }
 
-        // --- MANEJADORES DE EVENTOS ---
-        
-        // Listener para la entrada de respuesta (presionar Enter)
-        answerInput.addEventListener('keydown', checkAnswer);
-
-        // Iniciar el juego automáticamente al cargar la página (opcional, pero ayuda a la experiencia inicial)
-        window.onload = () => {
-             // El juego espera a que el usuario presione el botón "INICIAR JUEGO"
-             console.log("Juego cargado. Presiona INICIAR JUEGO.");
-        };
-
+        // Arrancar el juego al cargar
+        window.onload = initGame;
     </script>
 </body>
 </html>
